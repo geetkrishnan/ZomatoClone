@@ -29,7 +29,10 @@ const loginThunk = createAsyncThunk(
       const data = await response.json();
 
       if (!response.ok) {
-        return rejectWithValue(data.message || "Login failed.");
+        const errorMsg = data.errors && data.errors.length > 0
+          ? data.errors.join(", ")
+          : (data.message || "Login failed.");
+        return rejectWithValue(errorMsg);
       }
 
       // data.data = { user: { _id, name, email, role, ... }, accessToken }

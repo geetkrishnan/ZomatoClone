@@ -29,7 +29,10 @@ export const addAddressThunk = createAsyncThunk(
       });
       const data = await response.json();
       if (response.ok) return data.data;
-      return rejectWithValue(data.message);
+      const errorMsg = data.errors && data.errors.length > 0
+        ? data.errors.join(", ")
+        : (data.message || "Failed to add address");
+      return rejectWithValue(errorMsg);
     } catch (err) {
       return rejectWithValue(err.message);
     }
@@ -48,7 +51,10 @@ export const editAddressThunk = createAsyncThunk(
       });
       const data = await response.json();
       if (response.ok) return data.data;
-      return rejectWithValue(data.message);
+      const errorMsg = data.errors && data.errors.length > 0
+        ? data.errors.join(", ")
+        : (data.message || "Failed to edit address");
+      return rejectWithValue(errorMsg);
     } catch (err) {
       return rejectWithValue(err.message);
     }

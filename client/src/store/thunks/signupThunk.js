@@ -42,7 +42,10 @@ const signupThunk = createAsyncThunk(
       const data = await response.json();
 
       if (!response.ok) {
-        return rejectWithValue(data.message || "Registration failed.");
+        const errorMsg = data.errors && data.errors.length > 0
+          ? data.errors.join(", ")
+          : (data.message || "Registration failed.");
+        return rejectWithValue(errorMsg);
       }
 
       // data.data = { userId, email, role }
