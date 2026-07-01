@@ -243,7 +243,7 @@ const getRestaurant = async (req, res) => {
               _id: 1,
               name: 1,
               description: 1,
-              image: '$image.url',
+              image: { $arrayElemAt: ['$images.url', 0] },
               price: 1,
               isVeg: { $eq: ['$foodType', 'veg'] },
               isAvailable: 1,
