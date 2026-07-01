@@ -39,7 +39,10 @@ router.use('/analytics', require('./analytics.routes'));
 // Upcoming phases (uncomment as each phase is completed)
 // ---------------------------------------------------------------------------
 // router.use('/customers', require('./customer.routes'));      // Phase 4
-// router.use('/cart', require('./cart.routes'));               // Phase 6
+router.use('/cart', require('./cart.routes'));               // Phase 6
+router.use('/address', require('./address.routes'));         // Phase 7
+router.use('/coupons', require('./coupon.routes'));          // Phase 7
+router.use('/checkout', require('./checkout.routes'));       // Phase 7
 // router.use('/payments', require('./payment.routes'));        // Phase 7
 // router.use('/delivery', require('./delivery.routes'));       // Phase 8
 // router.use('/reviews', require('./review.routes'));          // Phase 9

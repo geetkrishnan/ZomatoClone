@@ -405,19 +405,22 @@ const changePassword = asyncHandler(async (req, res) => {
     { revoked: true }
   );
 
-  return re
-  s.status(200).json(new ApiResponse(200, null, 'Password changed successfully.'));
+  return res.status(200).json(new ApiResponse(200, null, 'Password changed successfully.'));
 });
 
 /**
  * GET /auth/me  (protected)
  * Returns the currently authenticated user's safe profile.
  */
-const me = asyncHandler(async (req, res) => {
+const me = async (req, res) => {
+  try {
   return res.status(200).json(
     new ApiResponse(200, req.user.toSafeObject(), 'Authenticated user profile.')
   );
-});
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || "Internal server error" });
+  }
+};
 
 /**
  * GET /auth/me/restaurant  (protected — restaurant role only)
