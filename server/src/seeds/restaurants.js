@@ -5,7 +5,7 @@ const brands = [
   { name: "Pizza Hut", desc: "Make it great", logo: "https://images.unsplash.com/photo-1590947132387-155cc02f3212?q=80&w=600", cover: "https://images.unsplash.com/photo-1590947132387-155cc02f3212?q=80&w=600", cuisines: ["Pizza", "Fast Food"], minCost: 350, time: 35, rating: 4.1 },
   { name: "Burger King", desc: "Taste is King", logo: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=600", cover: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=600", cuisines: ["Burger", "Fast Food"], minCost: 250, time: 25, rating: 4.3 },
   { name: "McDonald's", desc: "I'm Lovin' It", logo: "https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=600", cover: "https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=600", cuisines: ["Burger", "Fast Food", "Beverages"], minCost: 200, time: 20, rating: 4.4 },
-  { name: "KFC", desc: "It's finger lickin' good", logo: "https://images.unsplash.com/photo-1513639778249-ad841cf490b4?q=80&w=600", cover: "https://images.unsplash.com/photo-1513639778249-ad841cf490b4?q=80&w=600", cuisines: ["Burger", "Fast Food", "Chicken"], minCost: 350, time: 30, rating: 4.1 },
+  { name: "KFC", desc: "It's finger lickin' good", logo: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?q=80&w=600", cover: "https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?q=80&w=600", cuisines: ["Burger", "Fast Food", "Chicken"], minCost: 350, time: 30, rating: 4.1 },
   { name: "Haldiram's", desc: "Authentic Indian Sweets & Snacks", logo: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?q=80&w=600", cover: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?q=80&w=600", cuisines: ["North Indian", "South Indian", "Desserts", "Street Food"], minCost: 250, time: 35, rating: 4.5 },
   { name: "Behrouz Biryani", desc: "The Royal Biryani", logo: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?q=80&w=600", cover: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?q=80&w=600", cuisines: ["Biryani", "North Indian", "Desserts"], minCost: 400, time: 40, rating: 4.3 },
   { name: "Bikkgane Biryani", desc: "Authentic Hyderabadi Biryani", logo: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?q=80&w=600", cover: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?q=80&w=600", cuisines: ["Biryani", "North Indian"], minCost: 350, time: 40, rating: 4.0 },
@@ -17,7 +17,7 @@ const brands = [
 const genericRestaurantsData = [
   {
     name: "Spice Symphony",
-    image: "https://images.unsplash.com/photo-1585959552979-ab5bd3f45c27?q=80&w=600",
+    image: "https://images.unsplash.com/photo-1596797038530-2c107229654b?q=80&w=600",
     cuisines: ["North Indian", "Mughlai"]
   },
   {
@@ -67,7 +67,7 @@ const genericRestaurantsData = [
   },
   {
     name: "Curry Leaf",
-    image: "https://images.unsplash.com/photo-1601050690597-df056fb4ce78?q=80&w=600",
+    image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?q=80&w=600",
     cuisines: ["South Indian", "Andhra"]
   },
   {
