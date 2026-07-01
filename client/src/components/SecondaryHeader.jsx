@@ -8,7 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { IoCartOutline } from "react-icons/io5";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { Avatar, Spinner, useToast } from "@chakra-ui/react";
-import { clearUserDetails, fetchUserDetails } from "../store";
+import { clearUserDetails, fetchUserDetails, logoutThunk } from "../store";
 import { useThunk } from "../customHooks/useThunk";
 
 const SecondaryHeader = () => {
@@ -18,11 +18,7 @@ const SecondaryHeader = () => {
   const [isDropdownVisible, setIsDropdownVisible] = useState(false);
   const [runFetchUserDetailThunk, _, isLoading] = useThunk(fetchUserDetails);
 
-  useEffect(() => {
-    if (localStorage.getItem("token")) {
-      runFetchUserDetailThunk(localStorage.getItem("token"));
-    }
-  }, []);
+
 
   return (
     <div className="flex justify-between px-12 py-6 w-full max-[500px]:px-4 max-[500px]:py-4">
@@ -30,7 +26,7 @@ const SecondaryHeader = () => {
         <img src={appLogo} alt="app logo" />
         <p className="text-sm">App Coming soon</p>
       </div>
-      {localStorage.getItem("token") ? (
+      {userId ? (
         <section className="flex items-center gap-4">
           <div className="flex gap-2 items-center ml-24 relative cursor-pointer">
             {imageUrl ? (
@@ -129,16 +125,23 @@ function DropdownModal({ isDropdownVisible, setIsDropdownVisible }) {
   const navigate = useNavigate();
 
   const handleLogOut = () => {
-    localStorage.removeItem("token");
-    dispatch(clearUserDetails());
-    setIsDropdownVisible(!isDropdownVisible);
-    toast({
-      title: "Logged out successfully",
-      status: "success",
-      duration: 4000,
-      isClosable: true,
-    });
-    navigate("/explore/order/delivery");
+    dispatch(logoutThunk())
+      .unwrap()
+      .then(() => {
+        setIsDropdownVisible(!isDropdownVisible);
+        toast({
+          title: "Logged out successfully",
+          status: "success",
+          duration: 4000,
+          isClosable: true,
+        });
+        navigate("/explore/order/delivery");
+      })
+      .catch(() => {
+        // Fallback: clear anyway
+        dispatch(clearUserDetails());
+        setIsDropdownVisible(!isDropdownVisible);
+      });
   };
 
   return (

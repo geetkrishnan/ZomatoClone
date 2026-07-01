@@ -100,7 +100,6 @@ const EditProfileModal = ({
   const handleUpdateButton = () => {
     if (validate()) {
       const argument = {
-        token: localStorage.getItem("token"),
         updatedDetails: formDetails,
       };
       runUpdateDetailsThunk(argument);

@@ -13,7 +13,6 @@ const BookmarkPage = () => {
   useEffect(() => {
     const argument = {
       userId,
-      token: localStorage.getItem("token"),
     };
     runFetchBookmarks(argument);
   }, [bookmarks, runFetchBookmarks]);
