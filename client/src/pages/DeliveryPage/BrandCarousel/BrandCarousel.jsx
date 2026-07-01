@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Carousel from "../../../components/DeliveryPage/Carousel";
 import { Link } from "react-router-dom";
 
 const BrandCarousel = () => {
+  const [brandsList, setBrandsList] = useState([]);
   const brandArray = [
     {
       _id: "65e9f64a31797c39a87a4699",
@@ -182,12 +183,31 @@ const BrandCarousel = () => {
     },
   ];
 
+  useEffect(() => {
+    // Populate brandsList with initial brandArray structure
+    setBrandsList(brandArray);
+
+    fetch('/api/v1/restaurants?limit=50')
+      .then(res => res.json())
+      .then(data => {
+        if (data?.success && data?.data?.restaurants) {
+          const restaurants = data.data.restaurants;
+          const updated = brandArray.map(brand => {
+            const match = restaurants.find(r => r.name.toLowerCase() === brand.name.toLowerCase());
+            return match ? { ...brand, _id: match._id } : brand;
+          });
+          setBrandsList(updated);
+        }
+      })
+      .catch(err => console.error("Error fetching matching restaurant IDs:", err));
+  }, []);
+
   return (
     <div className="px-20 max-[500px]:px-7 py-8">
       <h2 className="text-3xl max-[500px]:text-2xl mb-8">Top brands for you</h2>
-      <Carousel dataArray={brandArray} />
+      <Carousel dataArray={brandsList} />
       <div className="hidden max-[500px]:flex overflow-x-auto max-[500px]:gap-5">
-        {brandArray.map((brand, index) => {
+        {brandsList.map((brand, index) => {
           return (
             <Link
               to={`/explore/${brand._id}`}
