@@ -9,15 +9,20 @@ import { Link } from "react-router-dom";
 const RestaurantCard = ({ data }) => {
   const {
     _id,
-    imageUrl,
-    discountText,
+    coverImage,
+    logo,
     name,
     rating,
-    cuisine,
-    cost,
+    totalReviews,
+    cuisines,
     deliveryTime,
-    safeDelivery,
+    costForTwo,
+    offer,
+    isVeg,
+    isOpen,
   } = data;
+
+  const imageUrl = coverImage || logo || "https://b.zmtcdn.com/data/pictures/chains/1/171/abcd31b911a095eaca9c859d5ceb8215_o2_featured_v2.jpg";
 
   return (
     <Link
@@ -28,40 +33,49 @@ const RestaurantCard = ({ data }) => {
         <img
           src={imageUrl}
           alt=""
-          className="rounded-2xl w-full h-full object-cover"
+          className="rounded-2xl w-full h-full object-cover grayscale-0"
         />
-        <span className="absolute bottom-5 left-0 bg-[#256FEF] text-white px-2 font-medium">
-          {discountText}
-        </span>
+        {offer && (
+          <div className="absolute bottom-4 left-0 bg-blue-600 text-white px-3 py-1 text-sm font-bold rounded-r-md shadow-md">
+            {offer}
+          </div>
+        )}
+        {!isOpen && (
+          <span className="absolute top-4 left-0 bg-red-500 text-white px-3 py-1 font-medium rounded-r-md shadow-md">
+            Closed
+          </span>
+        )}
       </div>
 
-      <section className="flex items-center justify-between mt-3">
-        <span className="text-xl font-semibold">
-          {getTruncatedString(name, 20)}
-        </span>
-        <div className="flex gap-1 items-center text-white bg-green-700 rounded-md px-1">
-          <span className="text-sm">{rating}</span>
-          <FaStar className="text-[8px]" />
+      <section className="flex items-start justify-between mt-3">
+        <div className="flex flex-col">
+          <div className="flex items-center gap-2">
+            <span className="text-xl font-semibold">
+              {getTruncatedString(name, 20)}
+            </span>
+            {isVeg && (
+              <span className="border border-green-600 p-[2px] rounded-sm flex items-center justify-center h-4 w-4">
+                <span className="bg-green-600 rounded-full h-2 w-2"></span>
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="flex flex-col items-end gap-1">
+           <div className="flex gap-1 items-center text-white bg-green-700 rounded-md px-1">
+             <span className="text-sm">{rating || 0}</span>
+             <FaStar className="text-[8px]" />
+           </div>
+           <span className="text-[10px] text-gray-500">{totalReviews || 0} reviews</span>
         </div>
       </section>
 
-      <section className="flex items-center font-light justify-between text-gray-500">
-        <div>{getTruncatedStringFromArray(cuisine, 25)}</div>
-        <span>₹{cost} for one</span>
+      <section className="flex items-center font-light justify-between text-gray-500 mt-1">
+        <div>{getTruncatedStringFromArray(cuisines || [], 25)}</div>
+        <span>₹{costForTwo} for two</span>
       </section>
 
-      <p className="flex justify-end py-3">{deliveryTime} min</p>
+      <p className="flex justify-end py-2 text-sm text-gray-600 font-medium">{deliveryTime} min</p>
 
-      {safeDelivery && (
-        <div className="flex items-center gap-2 pt-2 border-t text-sm text-gray-500">
-          <img
-            src="https://b.zmtcdn.com/data/o2_assets/0b07ef18234c6fdf9365ad1c274ae0631612687510.png"
-            alt=""
-            className="w-12"
-          />
-          <p>Follows all Max Safety measures to ensure your food is safe</p>
-        </div>
-      )}
     </Link>
   );
 };

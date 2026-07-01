@@ -5,13 +5,10 @@ import {
   clearAll,
   handleCheckboxChange,
   handleCostRadioChange,
-  //   handleFilter,
   handleRatingRadioChange,
   handleSortRadioChange,
-  handleFilter,
   handleFilterCount,
   fetchAllDelivery,
-  handleClearAllAppliedFilters,
 } from "../store";
 import { useThunk } from "../customHooks/useThunk";
 import { cuisines } from "../utils/cuisinesArray";
@@ -67,13 +64,11 @@ const FilterModal = ({ isFilterOpen, setIsFilterOpen }) => {
   const handleClearAllButton = () => {
     setIsFilterOpen(!isFilterOpen);
     dispatch(clearAll());
-    dispatch(handleClearAllAppliedFilters());
-    runFetchAllDeliveryThunk();
+    runFetchAllDeliveryThunk({ limit: 100 });
   };
 
   const handleApplyButtonClick = () => {
     setIsFilterOpen(!isFilterOpen);
-    dispatch(handleFilter(filters));
     dispatch(handleFilterCount());
   };
 

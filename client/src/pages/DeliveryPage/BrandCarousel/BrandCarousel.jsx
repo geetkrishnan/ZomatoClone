@@ -194,7 +194,6 @@ const BrandCarousel = () => {
               key={index}
               id={brand.name}
               className="flex flex-col items-center gap-2 cursor-pointer"
-              onClick={() => dispatch(handleCarouselClickThunk(brand.name))}
             >
               <div className="rounded-full max-[500px]:w-24">
                 <img

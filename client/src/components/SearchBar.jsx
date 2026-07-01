@@ -6,8 +6,7 @@ import { MdGpsFixed } from "react-icons/md";
 import { Spinner } from "@chakra-ui/react";
 import { useThunk } from "../customHooks/useThunk";
 import { fetchLocation } from "../store/thunks/fetchLocation";
-import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { FaStar } from "react-icons/fa";
 import { RiArrowRightSFill } from "react-icons/ri";
 import { Link } from "react-router-dom";
@@ -15,13 +14,12 @@ import { Link } from "react-router-dom";
 const SearchBar = () => {
   const dispatch = useDispatch();
   const location = useSelector((state) => state.location);
-  const { allDeliveryRestaurants } = useSelector((state) => state.delivery);
 
   const [locationModal, setLocationModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [cuisinesMatched, setCuisinesMatched] = useState([]);
   const [restaurantsMatched, setRestaurantsMatched] = useState([]);
   const [isSearchModal, setIsSearchModal] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
   const inputRef = useRef(null);
   const modalRef = useRef(null);
 
@@ -30,12 +28,9 @@ const SearchBar = () => {
       if (inputRef.current && inputRef.current.contains(event.target)) {
         setIsSearchModal(true);
       } else if (modalRef.current && modalRef.current.contains(event.target)) {
-        // if (event.target.tagName === "A") {
-        // Close the modal after the link is clicked
         setTimeout(() => {
           setIsSearchModal(false);
         }, 400);
-        // }
       } else {
         setIsSearchModal(false);
       }
@@ -54,7 +49,6 @@ const SearchBar = () => {
   const handleDetectLocation = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((position) => {
-        // console.log(position);
         runFetchLocationThunk(position.coords);
         setLocationModal(false);
       });
@@ -65,39 +59,32 @@ const SearchBar = () => {
 
   const handleSearchInputChange = (e) => {
     setSearchTerm(e.target.value);
-    searchTermHandling(e.target.value);
     setIsSearchModal(true);
   };
 
   useEffect(() => {
-    if (allDeliveryRestaurants.length) searchTermHandling(searchTerm);
-  }, [allDeliveryRestaurants]);
-
-  const searchTermHandling = (searchTerm) => {
-    const matchedCuisines = allDeliveryRestaurants.filter((obj) => {
-      let isThere = false;
-      obj.cuisine.forEach((cuisine) => {
-        if (cuisine.toLowerCase().includes(searchTerm.toLowerCase())) {
-          isThere = true;
+    const fetchSearchResults = async () => {
+      if (!searchTerm) {
+        setRestaurantsMatched([]);
+        return;
+      }
+      setIsSearching(true);
+      try {
+        const res = await fetch(`/api/v1/restaurants?search=${encodeURIComponent(searchTerm)}`);
+        const data = await res.json();
+        if (res.ok) {
+          setRestaurantsMatched(data.data.restaurants || []);
         }
-      });
-      return isThere;
-    });
-    const matchedRestaurants = allDeliveryRestaurants.filter(
-      (obj) => obj.name.toLowerCase().includes(searchTerm.toLowerCase())
-      // obj.name.includes(searchTerm)
-    );
-    const searchedRestaurants = [
-      ...matchedCuisines,
-      ...matchedRestaurants,
-    ].filter(
-      (value, index, self) =>
-        index === self.findIndex((t) => t._id === value._id)
-    );
-    // setCuisinesMatched(matchedCuisines);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setIsSearching(false);
+      }
+    };
 
-    setRestaurantsMatched(searchedRestaurants);
-  };
+    const debounceId = setTimeout(fetchSearchResults, 300);
+    return () => clearTimeout(debounceId);
+  }, [searchTerm]);
 
   return (
     <div className="flex gap-2 items-center bg-white p-4 rounded-lg text-black w-full relative shadow">
@@ -159,6 +146,7 @@ const SearchBar = () => {
         >
           {restaurantsMatched.length ? (
             restaurantsMatched.map((obj) => {
+              const imageUrl = obj.coverImage || obj.logo || "https://b.zmtcdn.com/data/pictures/chains/1/171/abcd31b911a095eaca9c859d5ceb8215_o2_featured_v2.jpg";
               return (
                 <Link
                   to={`/explore/${obj._id}`}
@@ -166,7 +154,7 @@ const SearchBar = () => {
                   className="flex gap-4 p-3 px-4 hover:bg-gray-100 cursor-pointer"
                 >
                   <img
-                    src={obj.imageUrl}
+                    src={imageUrl}
                     alt=""
                     className="w-20 h-20 rounded-lg object-cover"
                   />
@@ -175,14 +163,7 @@ const SearchBar = () => {
                     <div className="flex items-center gap-4 text-xs font-thin">
                       <div className="flex items-center gap-1">
                         <span className="flex items-center bg-green-600 gap-1 px-1 rounded-md font-semibold text-white">
-                          {obj?.diningRating} <FaStar className="text-[9px]" />
-                        </span>
-                        <span>DINING</span>
-                      </div>
-                      <span className="font-thin text-xs">|</span>
-                      <div className="flex items-center gap-1">
-                        <span className="flex items-center bg-green-600 gap-1 px-1 rounded-md font-semibold text-white">
-                          {obj?.rating} <FaStar className="text-[9px]" />
+                          {obj?.rating || 0} <FaStar className="text-[9px]" />
                         </span>
                         <span>DELIVERY</span>
                       </div>
@@ -192,13 +173,13 @@ const SearchBar = () => {
                       <RiArrowRightSFill className="text-lg" />
                     </div>
                     <p className="text-xs text-gray-500">
-                      Delivery in {obj.deliveryTime} minutes
+                      Delivery in {obj.deliveryTime || 30} minutes
                     </p>
                   </div>
                 </Link>
               );
             })
-          ) : !restaurantsMatched.length && allDeliveryRestaurants.length ? (
+          ) : !restaurantsMatched.length && !isSearching ? (
             <div className="w-full h-full flex justify-center items-center text-center max-[500px]:text-sm text-primary font-bold">
               No such item available.
               <br /> Try changing the search term!
@@ -218,7 +199,3 @@ const SearchBar = () => {
 };
 
 export default SearchBar;
-
-const SearchResultModal = () => {
-  return <div></div>;
-};

@@ -1,29 +1,18 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-/**
- * GET /api/v1/user/get-cart/:userId  (protected — Phase 6)
- *
- * Auth is carried by HttpOnly cookie automatically.
- */
 const getCartThunk = createAsyncThunk(
-  "get/cart",
-  async ({ userId }, { rejectWithValue }) => {
+  "cart/get",
+  async (_, { rejectWithValue }) => {
     try {
-      const response = await fetch(`/api/v1/user/get-cart/${userId}`, {
+      const response = await fetch("/api/v1/cart", {
         method: "GET",
         credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
       });
-
       const data = await response.json();
-
       if (response.ok) {
-        return data;
+        return data.data; // The formatted cart is in data.data
       } else {
-        console.error("Failed to get cart details");
-        return rejectWithValue(data.message || "Failed to get cart details.");
+        return rejectWithValue(data.message || "Failed to get cart");
       }
     } catch (err) {
       return rejectWithValue(err.message || "Network error.");

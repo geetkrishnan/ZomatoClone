@@ -4,16 +4,13 @@ import FilterComponent from "../../../components/DeliveryPage/FilterComponent";
 import { useDispatch, useSelector } from "react-redux";
 import { RxCross2 } from "react-icons/rx";
 import {
-  handleCrossClick,
-  handleFilter,
-  handleFilterCount,
   handleFilterCrossClick,
 } from "../../../store";
-import { handleFilterCrossThunk } from "../../../store/thunks/handleFilterCrossThunk";
 
 const Filter = ({ isFilterOpen, setIsFilterOpen }) => {
   const filters = useSelector((state) => state.filters);
-  const { appliedFiltersArray } = useSelector((state) => state.delivery);
+  const { cuisineSelected, rating, cost, sortBy } = filters;
+  const appliedFiltersArray = [...cuisineSelected, rating, cost, sortBy].filter(Boolean);
   const dispatch = useDispatch();
 
   return (
@@ -40,7 +37,7 @@ const Filter = ({ isFilterOpen, setIsFilterOpen }) => {
             <span>{filter}</span>
             <RxCross2
               className="cursor-pointer"
-              onClick={() => dispatch(handleFilterCrossThunk(filter))}
+              onClick={() => dispatch(handleFilterCrossClick(filter))}
             />
           </div>
         );

@@ -4,8 +4,9 @@ import { ImCross } from "react-icons/im";
 import { PiEyeClosed } from "react-icons/pi";
 import { PiEye } from "react-icons/pi";
 import { useThunk } from "../../customHooks/useThunk";
-import { loginThunk } from "../../store";
-import { useSelector } from "react-redux";
+import { loginThunk, getCartThunk } from "../../store";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 const LoginPage = ({
   showLoginPage,
@@ -19,7 +20,10 @@ const LoginPage = ({
     passwordVisibility: false,
   });
   const toast = useToast();
+  const navigate = useNavigate();
   const [runLoginThunk, loginData, isLoading, error] = useThunk(loginThunk);
+  const { role } = useSelector((state) => state.user);
+  const dispatch = useDispatch();
 
   const handleInputChange = (e) => {
     setLoginDetails({ ...loginDetails, [e.target.name]: e.target.value });
@@ -56,15 +60,21 @@ const LoginPage = ({
 
   // Close modal after login is successful
   useEffect(() => {
-    // loginData is the user object returned by the new server
     if (loginData && loginData.email && !isLoading && !error) {
       setShowLoginPage(false);
       toast({
         title: "Login successful",
+        description: `Welcome back, ${loginData.name || ""}!`,
         status: "success",
         duration: 4000,
         isClosable: true,
       });
+      // Redirect restaurant owners to their dashboard
+      if (loginData.role === "restaurant") {
+        navigate("/restaurant/dashboard");
+      } else if (loginData.role === "customer" || loginData.role === "admin") {
+        dispatch(getCartThunk());
+      }
     } else if (error) {
       toast({
         title: "Login failed",
@@ -77,7 +87,7 @@ const LoginPage = ({
         isClosable: true,
       });
     }
-  }, [loginData, error, isLoading, setShowLoginPage, toast]);
+  }, [loginData, error, isLoading, setShowLoginPage, toast, navigate]);
 
   return (
     <>

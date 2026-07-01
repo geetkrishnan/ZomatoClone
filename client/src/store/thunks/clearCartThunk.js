@@ -1,29 +1,18 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
-/**
- * POST /api/v1/user/clear-cart/:userId  (protected — Phase 6)
- *
- * Auth is carried by HttpOnly cookie automatically.
- */
 const clearCartThunk = createAsyncThunk(
-  "clear/cart",
-  async ({ userId }, { rejectWithValue }) => {
+  "cart/clear",
+  async (_, { rejectWithValue }) => {
     try {
-      const response = await fetch(`/api/v1/user/clear-cart/${userId}`, {
-        method: "POST",
+      const response = await fetch("/api/v1/cart/clear", {
+        method: "DELETE",
         credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
       });
-
       const data = await response.json();
-
       if (response.ok) {
-        return data;
+        return data.data; // Updated (empty) cart
       } else {
-        console.error("Failed to clear cart details");
-        return rejectWithValue(data.message || "Failed to clear cart.");
+        return rejectWithValue(data.message || "Failed to clear cart");
       }
     } catch (err) {
       return rejectWithValue(err.message || "Network error.");

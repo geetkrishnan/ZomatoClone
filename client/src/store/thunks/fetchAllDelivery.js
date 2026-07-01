@@ -1,22 +1,23 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
 /**
- * GET /api/v1/delivery  (public — Phase 8)
- *
- * Fetches all delivery restaurants.
- * Added credentials:include in case the server later requires auth.
+ * GET /api/v1/restaurants
+ * Fetches all delivery restaurants with filters.
  */
 const fetchAllDelivery = createAsyncThunk(
   "delivery/fetchAll",
-  async (_, { rejectWithValue }) => {
+  async (params = {}, { rejectWithValue }) => {
     try {
-      const response = await fetch("/api/v1/delivery", {
+      const queryParams = new URLSearchParams(params).toString();
+      const url = queryParams ? `/api/v1/restaurants?${queryParams}` : "/api/v1/restaurants";
+      const response = await fetch(url, {
         credentials: "include",
       });
       const data = await response.json();
 
       if (response.ok) {
-        return data.deliveryRestaurants;
+        // Return exactly what the API returns (restaurants array + metadata)
+        return data.data; // data.data contains { restaurants, total, page, limit, totalPages }
       } else {
         return rejectWithValue(data.message || "Failed to fetch restaurants.");
       }

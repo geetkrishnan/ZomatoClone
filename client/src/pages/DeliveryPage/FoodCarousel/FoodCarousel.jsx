@@ -1,7 +1,7 @@
 import React from "react";
 import Carousel from "../../../components/DeliveryPage/Carousel";
 import { useDispatch } from "react-redux";
-import { handleCarouselClickThunk } from "../../../store/thunks/handleCarouselClickThunk";
+import { handleCheckboxChange } from "../../../store/slices/filterSlice";
 
 const FoodCarousel = () => {
   const dispatch = useDispatch();
@@ -81,7 +81,7 @@ const FoodCarousel = () => {
               key={index}
               id={food.name}
               className="flex flex-col items-center gap-2 cursor-pointer"
-              onClick={() => dispatch(handleCarouselClickThunk(food.name))}
+              onClick={() => dispatch(handleCheckboxChange(food.name))}
             >
               <div className="rounded-full max-[500px]:w-24">
                 <img

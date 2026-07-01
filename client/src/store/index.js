@@ -3,9 +3,6 @@ import { locationReducer } from "./slices/locationSlice";
 import { handleChange } from "./slices/locationSlice";
 import {
   deliveryReducer,
-  handleFilter,
-  handleCrossClick,
-  handleClearAllAppliedFilters,
 } from "./slices/deliverySlice";
 import { filterReducer } from "./slices/filterSlice";
 import {
@@ -17,8 +14,12 @@ import {
   handleFilterCount,
   handleFilterCrossClick,
 } from "./slices/filterSlice";
-import { userReducer, clearUserDetails } from "./slices/userSlice";
-import { foodReducer } from "./slices/foodSlice";
+import {
+  userReducer,
+  clearUserDetails
+} from "./slices/userSlice";
+import { restaurantDashboardReducer } from "./slices/restaurantDashboardSlice";
+import { checkoutReducer } from "./slices/checkoutSlice";
 
 const store = configureStore({
   reducer: {
@@ -26,7 +27,8 @@ const store = configureStore({
     delivery: deliveryReducer,
     filters: filterReducer,
     user: userReducer,
-    food: foodReducer,
+    restaurantDashboard: restaurantDashboardReducer,
+    checkout: checkoutReducer,
   },
 });
 
@@ -38,10 +40,7 @@ export {
   handleRatingRadioChange,
   handleCostRadioChange,
   clearAll,
-  handleFilter,
   handleFilterCount,
-  handleCrossClick,
-  handleClearAllAppliedFilters,
   handleFilterCrossClick,
   clearUserDetails,
 };
@@ -52,13 +51,17 @@ export * from "./thunks/fetchUserDetails";
 export * from "./thunks/loginThunk";
 export * from "./thunks/otpVerifyThunk";
 export * from "./thunks/fetchRestaurantProfile";
-export * from "./thunks/fetchAllFoods";
 export * from "./thunks/addToCartThunk";
+export * from "./thunks/updateCartItemThunk";
 export * from "./thunks/getCartThunk";
 export * from "./thunks/removeFromCart";
 export * from "./thunks/addToBookmarksThunk";
 export * from "./thunks/getBookmarksThunk";
 export * from "./thunks/removeFromBookmarksThunk";
+
+export * from "./thunks/checkoutThunks";
+export * from "./slices/checkoutSlice";
 export * from "./thunks/updateUserDetailsThunk";
 export * from "./thunks/clearCartThunk";
+export * from "./thunks/logoutThunk";
 

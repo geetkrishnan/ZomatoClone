@@ -10,7 +10,9 @@ import { getBookmarksThunk } from "../thunks/getBookmarksThunk";
 import { removeFromBookmarksThunk } from "../thunks/removeFromBookmarksThunk";
 import { updateUserDetailsThunk } from "../thunks/updateUserDetailsThunk";
 import { clearCartThunk } from "../thunks/clearCartThunk";
+import { updateCartItemThunk } from "../thunks/updateCartItemThunk";
 import { fetchRestaurantProfile } from "../thunks/fetchRestaurantProfile";
+import { logoutThunk } from "../thunks/logoutThunk";
 
 const userSlice = createSlice({
   name: "user",
@@ -23,7 +25,16 @@ const userSlice = createSlice({
     restaurantId: "", // populated for restaurant owners after fetchRestaurantProfile
     imageUrl: "",
     description: "",
-    cart: [],
+    cart: {
+      restaurantId: null,
+      items: [],
+      subtotal: 0,
+      deliveryFee: 0,
+      taxes: 0,
+      discount: 0,
+      grandTotal: 0,
+      totalItems: 0
+    },
     bookmarks: [],
     message: "",
     isEmailVerified: false,
@@ -40,7 +51,16 @@ const userSlice = createSlice({
         restaurantId: "",
         imageUrl: "",
         description: "",
-        cart: [],
+        cart: {
+          restaurantId: null,
+          items: [],
+          subtotal: 0,
+          deliveryFee: 0,
+          taxes: 0,
+          discount: 0,
+          grandTotal: 0,
+          totalItems: 0
+        },
         bookmarks: [],
         message: "",
         isEmailVerified: false,
@@ -96,8 +116,12 @@ const userSlice = createSlice({
     // -----------------------------------------------------------------------
     // Fetch current user (GET /auth/me) — same shape as login user object
     // -----------------------------------------------------------------------
+    builder.addCase(fetchUserDetails.pending, (state) => {
+      state.isLoading = true;
+    });
     builder.addCase(fetchUserDetails.fulfilled, (state, action) => {
-      if (!action.payload) return state;
+      state.isLoading = false;
+      if (!action.payload) return;
       const {
         _id,
         name,
@@ -107,15 +131,37 @@ const userSlice = createSlice({
         avatar,
         isEmailVerified,
       } = action.payload;
+      state.userId = _id ?? "";
+      state.name = name ?? "";
+      state.email = email ?? "";
+      state.phone = phone ?? "";
+      state.role = role ?? "";
+      state.imageUrl = avatar?.url ?? "";
+      state.isEmailVerified = isEmailVerified ?? false;
+    });
+    builder.addCase(fetchUserDetails.rejected, (state) => {
+      // Not logged in — just mark loading done, keep state empty
+      state.isLoading = false;
+    });
+
+    // -----------------------------------------------------------------------
+    // Logout
+    // -----------------------------------------------------------------------
+    builder.addCase(logoutThunk.fulfilled, () => {
       return {
-        ...state,
-        userId: _id ?? "",
-        name: name ?? "",
-        email: email ?? "",
-        phone: phone ?? "",
-        role: role ?? "",
-        imageUrl: avatar?.url ?? "",
-        isEmailVerified: isEmailVerified ?? false,
+        userId: "", name: "", email: "", phone: "", role: "",
+        restaurantId: "", imageUrl: "", description: "",
+        cart: {
+          restaurantId: null,
+          items: [],
+          subtotal: 0,
+          deliveryFee: 0,
+          taxes: 0,
+          discount: 0,
+          grandTotal: 0,
+          totalItems: 0
+        }, bookmarks: [], message: "",
+        isEmailVerified: false, isLoading: false,
       };
     });
 
@@ -135,18 +181,20 @@ const userSlice = createSlice({
       if (action.payload) state.cart = action.payload;
     });
 
+    builder.addCase(updateCartItemThunk.fulfilled, (state, action) => {
+      if (action.payload) state.cart = action.payload;
+    });
+
     builder.addCase(getCartThunk.fulfilled, (state, action) => {
-      return { ...state, cart: action.payload ?? [] };
+      if (action.payload) state.cart = action.payload;
     });
 
     builder.addCase(removeFromCart.fulfilled, (state, action) => {
-      if (action.payload) state.cart = [...action.payload];
+      if (action.payload) state.cart = action.payload;
     });
 
     builder.addCase(clearCartThunk.fulfilled, (state, action) => {
-      if (action.payload?.message === "Cart cleared successfully") {
-        state.cart = [];
-      }
+      if (action.payload) state.cart = action.payload;
     });
 
     // -----------------------------------------------------------------------

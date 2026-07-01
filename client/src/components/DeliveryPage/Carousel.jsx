@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { IoIosArrowForward, IoIosArrowBack } from "react-icons/io";
 import { useDispatch } from "react-redux";
-import { handleCarouselClickThunk } from "../../store/thunks/handleCarouselClickThunk";
+import { handleCheckboxChange } from "../../store/slices/filterSlice";
 
 const Carousel = ({ dataArray }) => {
   const [pointers, setPointers] = useState({ left: 0, right: 5 });
@@ -10,7 +10,7 @@ const Carousel = ({ dataArray }) => {
 
   const handleCarouselClick = (food) => {
     if (food.type === "food") {
-      dispatch(handleCarouselClickThunk(food.name));
+      dispatch(handleCheckboxChange(food.name));
     } else if (food.type === "brand") {
       console.log(food.name);
     }

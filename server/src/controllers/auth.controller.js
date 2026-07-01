@@ -405,7 +405,8 @@ const changePassword = asyncHandler(async (req, res) => {
     { revoked: true }
   );
 
-  return res.status(200).json(new ApiResponse(200, null, 'Password changed successfully.'));
+  return re
+  s.status(200).json(new ApiResponse(200, null, 'Password changed successfully.'));
 });
 
 /**
